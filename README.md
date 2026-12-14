@@ -26,7 +26,6 @@ Project_Capstone_Data_Science_Asah/
 │   ├── order_complexity_dataset.csv            # Dataset kompleksitas pesanan buatan Tim Data Science (1.500 x 20)
 │   └── order_complexity_dictionary.md          # Kamus 20 kolom, aturan anti-leakage & hasil baseline
 ├── notebooks/
-│   ├── 00_template_Proyek_Analisis_Data.ipynb  # Template acuan struktur notebook
 │   ├── 01_gathering_assessing_cleaning.ipynb   # Bagian 1-3: Masalah UMKM, SMART Q, Wrangling, Data Dictionary
 │   └── 02_eda_visualization.ipynb              # Bagian 4-7: EDA, Visualisasi Q1-Q3, Uji Statistik, Rekomendasi
 ├── scripts/
@@ -38,8 +37,6 @@ Project_Capstone_Data_Science_Asah/
 ├── docs/
 │   └── PANDUAN_CLEANING_DAN_MODELING.md        # Panduan kerja cleaning & modeling dataset kompleksitas
 ├── Data_Source_CAPSTONE.md                     # Dokumentasi sumber data Kaggle
-├── logbook.md                                  # Log aktivitas harian tim Data Science
-├── PROGRESS.md                                 # Log progres pengerjaan lintas sesi
 ├── requirements.txt                            # Daftar dependensi Python
 └── README.md                                   # Dokumentasi proyek & panduan serah terima tim
 ```
