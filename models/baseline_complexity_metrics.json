@@ -1,0 +1,144 @@
+{
+  "dataset": "data/order_complexity_dataset.csv",
+  "n_rows": 1500,
+  "features": [
+    "length_cm",
+    "width_cm",
+    "height_cm",
+    "panel_count",
+    "quantity",
+    "design_revision",
+    "delivery_deadline_days",
+    "customer_segment",
+    "product_category",
+    "product_type",
+    "material_type",
+    "is_custom",
+    "finishing_level",
+    "assembly_service_requested"
+  ],
+  "excluded": [
+    "delivery_days_actual",
+    "is_late",
+    "order_date",
+    "order_id",
+    "production_hours_total"
+  ],
+  "test_size": 0.2,
+  "cv_folds": 5,
+  "results": {
+    "Dummy (mayoritas)": {
+      "cv": {
+        "test_accuracy": [
+          0.3333333333333333,
+          0.0
+        ],
+        "test_f1_macro": [
+          0.16666666666666666,
+          0.0
+        ],
+        "test_roc_auc_ovr": [
+          0.5,
+          0.0
+        ]
+      },
+      "test": {
+        "accuracy": 0.3333333333333333,
+        "f1_macro": 0.16666666666666666,
+        "roc_auc_ovr": 0.5
+      }
+    },
+    "Logistic Regression": {
+      "cv": {
+        "test_accuracy": [
+          0.7975,
+          0.013070322617798436
+        ],
+        "test_f1_macro": [
+          0.7981849930911479,
+          0.012976998205624769
+        ],
+        "test_roc_auc_ovr": [
+          0.9351354166666667,
+          0.005316976259598909
+        ]
+      },
+      "test": {
+        "accuracy": 0.7766666666666666,
+        "f1_macro": 0.7755545585663629,
+        "roc_auc_ovr": 0.9259000000000001
+      }
+    },
+    "Random Forest": {
+      "cv": {
+        "test_accuracy": [
+          0.7433333333333334,
+          0.01615893285805444
+        ],
+        "test_f1_macro": [
+          0.742860017656805,
+          0.015694928300558568
+        ],
+        "test_roc_auc_ovr": [
+          0.9018177083333333,
+          0.0038418087351713838
+        ]
+      },
+      "test": {
+        "accuracy": 0.7533333333333333,
+        "f1_macro": 0.7465578357809967,
+        "roc_auc_ovr": 0.8860083333333333
+      },
+      "top_features": [
+        {
+          "feature": "num__panel_count",
+          "importance": 0.1379
+        },
+        {
+          "feature": "num__quantity",
+          "importance": 0.1246
+        },
+        {
+          "feature": "num__height_cm",
+          "importance": 0.0637
+        },
+        {
+          "feature": "num__width_cm",
+          "importance": 0.063
+        },
+        {
+          "feature": "num__length_cm",
+          "importance": 0.0623
+        },
+        {
+          "feature": "num__delivery_deadline_days",
+          "importance": 0.0576
+        },
+        {
+          "feature": "num__design_revision",
+          "importance": 0.0366
+        },
+        {
+          "feature": "cat__product_type_Set Kamar",
+          "importance": 0.0323
+        },
+        {
+          "feature": "cat__finishing_level_Natural",
+          "importance": 0.0283
+        },
+        {
+          "feature": "cat__product_category_Lemari",
+          "importance": 0.0241
+        },
+        {
+          "feature": "cat__product_category_Kursi",
+          "importance": 0.0187
+        },
+        {
+          "feature": "cat__material_type_Jati Mas",
+          "importance": 0.0172
+        }
+      ]
+    }
+  }
+}
