@@ -2,7 +2,7 @@
 
 **Use Case:** Pembangunan Sistem Informasi Manajemen Pesanan dan Monitoring Pengiriman Berbasis Web pada Toko **Aneka Furniture**
 
-> ⚠️ **Disclaimer Keterbatasan Data:** Analisis dan dashboard dalam repositori ini menggunakan **dataset sintetis publik dari Kaggle** (*Online Furniture Orders: Delivery & Assembly 2025* oleh `pratyushpuri`, lisensi MIT, nominal dalam USD) sebagai **proxy demonstrasi metode analisis dan bahan pelatihan model ML**. Seluruh angka statistik **tidak menggambarkan data transaksi nyata UMKM Aneka Furniture**.
+> ⚠️ **Disclaimer Keterbatasan Data:** Seluruh analisis, dashboard, dan eksperimen ML dalam repositori ini menggunakan **dua dataset sintetis** — yaitu dataset publik Kaggle (*Online Furniture Orders: Delivery & Assembly 2025* oleh `pratyushpuri`, lisensi MIT, nominal USD) dan **dataset sintetis klasifikasi kompleksitas pesanan** (`data/order_complexity_dataset.csv`, `1.500 × 20`, dibuat oleh Tim Data Science) — sebagai **proxy demonstrasi metode analisis dan bahan pelatihan model ML**. Seluruh angka statistik **tidak menggambarkan data transaksi nyata UMKM Aneka Furniture**.
 
 ---
 
@@ -11,7 +11,7 @@
 - **Masalah Utama:** Pencatatan pesanan masih manual (WhatsApp/catatan tertulis), belum ada monitoring status produksi, dan penjadwalan pengiriman belum terpantau → memicu ketidaksesuaian spesifikasi, retur/perbaikan ulang, dan keterlambatan jadwal.
 - **Peran Tim Data Science (Himawan Wisnu Pramuditya & Salwa Budhi Fauzia):**
   1. Mendemonstrasikan metode analisis data operasional & kepuasan pelanggan berbasis 3 pertanyaan bisnis **SMART** (**Q1, Q2, Q3**).
-  2. Menyediakan dataset bersih (`data/online_furniture_retailer_cleaned.csv`) beserta kamus data untuk kebutuhan tim **AI Engineer**.
+  2. Menyediakan dataset bersih (`data/online_furniture_retailer_cleaned.csv`) serta dataset sintetis klasifikasi kompleksitas pesanan (`data/order_complexity_dataset.csv`) beserta kamus data, panduan cleaning/modeling, dan validasi baseline untuk kebutuhan tim **AI Engineer**.
   3. Membangun dashboard interaktif **Streamlit** sebagai prototipe pelaporan metrik monitoring pesanan & pengiriman.
 
 ---
@@ -22,14 +22,23 @@
 Project_Capstone_Data_Science_Asah/
 ├── data/
 │   ├── online_furniture_retailer.csv           # Dataset mentah Kaggle (1.938 x 14)
-│   └── online_furniture_retailer_cleaned.csv   # Dataset bersih siap pakai (1.938 x 15)
+│   ├── online_furniture_retailer_cleaned.csv   # Dataset bersih Kaggle siap pakai (1.938 x 15)
+│   ├── order_complexity_dataset.csv            # Dataset kompleksitas pesanan buatan Tim Data Science (1.500 x 20)
+│   └── order_complexity_dictionary.md          # Kamus 20 kolom, aturan anti-leakage & hasil baseline
 ├── notebooks/
 │   ├── 00_template_Proyek_Analisis_Data.ipynb  # Template acuan struktur notebook
 │   ├── 01_gathering_assessing_cleaning.ipynb   # Bagian 1-3: Masalah UMKM, SMART Q, Wrangling, Data Dictionary
 │   └── 02_eda_visualization.ipynb              # Bagian 4-7: EDA, Visualisasi Q1-Q3, Uji Statistik, Rekomendasi
+├── scripts/
+│   └── baseline_complexity_model.py            # Evaluasi baseline ML (Dummy, LogReg, Random Forest)
+├── models/
+│   └── baseline_complexity_metrics.json        # Hasil metrik CV & hold-out test baseline kompleksitas
 ├── dashboard/
 │   └── app.py                                  # Dashboard interaktif Streamlit + Plotly
-├── docs/                                       # Dokumen Project Plan, Interview Use Case, Tech Stack
+├── docs/
+│   └── PANDUAN_CLEANING_DAN_MODELING.md        # Panduan kerja cleaning & modeling dataset kompleksitas
+├── Data_Source_CAPSTONE.md                     # Dokumentasi sumber data Kaggle
+├── logbook.md                                  # Log aktivitas harian tim Data Science
 ├── PROGRESS.md                                 # Log progres pengerjaan lintas sesi
 ├── requirements.txt                            # Daftar dependensi Python
 └── README.md                                   # Dokumentasi proyek & panduan serah terima tim
@@ -61,6 +70,13 @@ Jalankan perintah berikut dari root folder proyek:
 .venv\Scripts\python.exe -m streamlit run dashboard/app.py
 ```
 
+### Menguji Baseline Dataset Kompleksitas Pesanan
+Dataset `data/order_complexity_dataset.csv` dapat divalidasi dengan baseline model menggunakan perintah berikut:
+
+```powershell
+.venv\Scripts\python.exe scripts/baseline_complexity_model.py
+```
+
 ---
 
 ## 4. Ringkasan Temuan Utama (Q1, Q2, Q3)
@@ -77,7 +93,25 @@ Jalankan perintah berikut dari root folder proyek:
 
 Bagian ini menjelaskan bagaimana hasil kerja Data Science digunakan oleh peran lain dalam tim **A26-CS022**:
 
-### A. Untuk Tim AI Engineer (Kevin & Syifa) — Menggunakan Dataset Bersih
+### A. Untuk Tim AI Engineer (Kevin & Syifa) — Menggunakan Dataset
+
+Terdapat dua dataset yang tersedia sesuai kebutuhan pemodelan:
+
+#### 1. Dataset Klasifikasi Kompleksitas Pesanan (Direkomendasikan untuk ML)
+Gunakan file **`data/order_complexity_dataset.csv`** (`1.500` baris × `20` kolom) yang dibuat oleh **Tim Data Science**, dengan panduan lengkap di [`data/order_complexity_dictionary.md`](data/order_complexity_dictionary.md) dan [`docs/PANDUAN_CLEANING_DAN_MODELING.md`](docs/PANDUAN_CLEANING_DAN_MODELING.md).
+
+- **Latar Belakang:** Uji baseline pada dataset Kaggle untuk target `is_problematic` menunjukkan tidak ada sinyal prediktif (CV ROC-AUC `0,442–0,500`), sehingga Tim Data Science menyusun dataset berdomain furnitur custom ini dengan sinyal yang dapat dipelajari model.
+- **Target Klasifikasi (`complexity_class`):** `Rendah`, `Sedang`, `Tinggi` (masing-masing `500` baris), diturunkan dari proxy objektif `production_hours_total` via tertil (`pd.qcut`).
+- **Karakteristik Kualitas Data:** Terdapat *missing value* pada 5 kolom (`finishing_level` 52, `delivery_deadline_days` 60, `length_cm` 30, `design_revision` 30, `material_type` 22) serta *trailing whitespace* pada `product_category` (`11` nilai unik → seharusnya `6`) dan `material_type` (`12` → `6`). Jangan hapus baris yang memiliki `NaN` agar distribusi kelas tetap seimbang.
+- **Aturan Anti-Leakage:**
+  - **Dilarang sebagai fitur (`FORBIDDEN`):** `production_hours_total` (proxy penentu label), `delivery_days_actual` & `is_late` (post-outcome), serta `order_id`, `order_date`, dan `row_id`.
+  - Lakukan `train_test_split(..., stratify=y)` (`80/20`) **terlebih dahulu**, lalu jalankan imputasi, *scaling*, dan *one-hot encoding* di dalam `Pipeline` / `ColumnTransformer`.
+- **Referensi Hasil Baseline (`scripts/baseline_complexity_model.py`):**
+  - `Dummy (mayoritas)`: Test Acc `0,333` | F1-macro `0,167` | ROC-AUC `0,500`
+  - `Logistic Regression`: Test Acc `0,777` | F1-macro `0,776` | ROC-AUC `0,926`
+  - `Random Forest`: Test Acc `0,753` | F1-macro `0,747` | ROC-AUC `0,886`
+
+#### 2. Dataset Bersih Ritel Furnitur (Kaggle)
 Gunakan file **`data/online_furniture_retailer_cleaned.csv`** (`1.938` baris × `15` kolom).
 
 1. **Cara Memuat & Identifikasi Unik:**
@@ -120,5 +154,8 @@ Seluruh pemeriksaan berikut telah dijalankan dan diverifikasi sebelum artefak di
 - [x] **Verifikasi Aplikasi Dashboard (`dashboard/app.py` via `streamlit.testing.v1.AppTest`):**
   - Lolos uji eksekusi pada mode `Semua Pesanan Ber-rating` (`0` exception, `Avg Rating = 3.06 / 5.0`, `n = 1.658`) maupun mode `Hanya Status Delivered` (`0` exception, `Avg Rating = 3.14 / 5.0`, `n = 296`).
   - Penjagaan *edge-case* sudah diterapkan untuk filter kosong, variasi harga < 4 untuk kuartil, dan kelompok uji statistik yang tidak mencukupi.
+- [x] **Verifikasi Dataset Kompleksitas Pesanan & Baseline ML (`scripts/baseline_complexity_model.py`):**
+  - `data/order_complexity_dataset.csv` tervalidasi (`1.500 × 20`, distribusi kelas seimbang `500/500/500`, metadata tersimpan di `data/order_complexity_generation_meta.json`).
+  - Uji baseline dengan pemisahan fitur anti-leakage menghasilkan metrik tersimpan di `models/baseline_complexity_metrics.json` (Logistic Regression Test Acc `0,777`, AUC `0,926`; Random Forest Test Acc `0,753`, AUC `0,886`; jauh di atas Dummy Acc `0,333`).
 - [x] **Verifikasi Kepatuhan Konteks UMKM:**
-  - Seluruh artefak (Notebook 01, Notebook 02, Dashboard Streamlit, dan README) mencantumkan *disclaimer* eksplisit bahwa data Kaggle adalah *proxy* sintetis, bukan data operasional nyata Aneka Furniture.
+  - Seluruh artefak (Notebook 01, Notebook 02, Dashboard Streamlit, Kamus Data Kompleksitas, Panduan Cleaning & Modeling, dan README) mencantumkan *disclaimer* eksplisit bahwa dataset yang digunakan adalah *proxy* sintetis, bukan data operasional nyata Aneka Furniture.
